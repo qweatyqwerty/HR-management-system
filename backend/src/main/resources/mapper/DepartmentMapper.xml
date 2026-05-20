@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fukuryo.kikan.dao.purchase.DepartmentMapper">
+    <select id="findByCondition" resultType="com.fukuryo.kikan.model.master.Department">
+        SELECT
+        dept_id, dept_name, manager, employee_count, description, create_time, update_time
+        FROM department
+        <where>
+            <if test="params.deptId != null and params.deptId != ''">
+                AND dept_id LIKE CONCAT(#{params.deptId}, '%')
+            </if>
+            <if test="params.deptName != null and params.deptName != ''">
+                AND dept_name LIKE CONCAT('%', #{params.deptName}, '%')
+            </if>
+        </where>
+        ORDER BY dept_id
+    </select>
+
+    <select id="findByDeptId" resultType="com.fukuryo.kikan.model.master.Department">
+        SELECT
+        dept_id, dept_name, manager, employee_count, description, create_time, update_time
+        FROM department
+        WHERE dept_id = #{deptId}
+    </select>
+
+    <insert id="addDepartment" parameterType="com.fukuryo.kikan.model.master.Department">
+        INSERT INTO department (
+        dept_id, dept_name, manager, employee_count, description, create_time, update_time
+        ) VALUES (
+        #{dept.deptId}, #{dept.deptName}, #{dept.manager}, #{dept.employeeCount},
+        #{dept.description}, CURRENT_DATE, CURRENT_DATE
+        )
+    </insert>
+
+    <update id="updateDepartment" parameterType="com.fukuryo.kikan.model.master.Department">
+        UPDATE department
+        SET
+        dept_name = #{dept.deptName},
+        manager = #{dept.manager},
+        employee_count = #{dept.employeeCount},
+        description = #{dept.description},
+        update_time = CURRENT_DATE
+        WHERE dept_id = #{dept.deptId}
+    </update>
+
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM department
+        WHERE dept_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectDepartmentListAfterCursor" resultType="com.fukuryo.kikan.domain.vo.master.DepartmentTableVo">
+        SELECT
+        dept_id as deptId, dept_name as deptName, manager, employee_count as employeeCount,
+        description, create_time as createTime, update_time as updateTime
+        FROM department WHERE 1=1
+        <if test="deptId != null and deptId != ''">
+            AND dept_id = #{deptId}
+        </if>
+        <if test="lastDeptId != null and lastDeptId != ''">
+            AND dept_id &gt; #{lastDeptId}
+        </if>
+        ORDER BY dept_id ASC
+        LIMIT #{pageSize}
+    </select>
+</mapper>

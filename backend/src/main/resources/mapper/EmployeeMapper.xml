@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.fukuryo.kikan.dao.purchase.EmployeeMapper">
+    <select id="findByCondition" resultType="com.fukuryo.kikan.model.master.Employee">
+        SELECT
+        emp_id, emp_name, gender, age, department, position,
+        phone, email, address, hire_date, status
+        FROM employee
+        <where>
+            <if test="params.empId != null and params.empId != ''">
+                AND emp_id LIKE CONCAT(#{params.empId}, '%')
+            </if>
+            <if test="params.empName != null and params.empName != ''">
+                AND emp_name LIKE CONCAT('%', #{params.empName}, '%')
+            </if>
+            <if test="params.department != null and params.department != ''">
+                AND department = #{params.department}
+            </if>
+        </where>
+        ORDER BY emp_id
+    </select>
+
+    <select id="findByEmpId" resultType="com.fukuryo.kikan.model.master.Employee">
+        SELECT
+        emp_id, emp_name, gender, age, department, position,
+        phone, email, address, hire_date, status
+        FROM employee
+        WHERE emp_id = #{empId}
+    </select>
+
+    <insert id="addEmployee" parameterType="com.fukuryo.kikan.model.master.Employee">
+        INSERT INTO employee (
+        emp_id, emp_name, gender, age, department, position,
+        phone, email, address, hire_date, status,
+        torokuymd, torokuhms, koshinymd, koshinhms
+        ) VALUES (
+        #{employee.empId}, #{employee.empName}, #{employee.gender}, #{employee.age},
+        #{employee.department}, #{employee.position}, #{employee.phone}, #{employee.email},
+        #{employee.address}, #{employee.hireDate}, #{employee.status},
+        CURRENT_DATE, CURRENT_TIME, CURRENT_DATE, CURRENT_TIME
+        )
+    </insert>
+
+    <update id="updateEmployee" parameterType="com.fukuryo.kikan.model.master.Employee">
+        UPDATE employee
+        SET
+        emp_name = #{employee.empName},
+        gender = #{employee.gender},
+        age = #{employee.age},
+        department = #{employee.department},
+        position = #{employee.position},
+        phone = #{employee.phone},
+        email = #{employee.email},
+        address = #{employee.address},
+        hire_date = #{employee.hireDate},
+        status = #{employee.status},
+        koshinymd = CURRENT_DATE,
+        koshinhms = CURRENT_TIME
+        WHERE emp_id = #{employee.empId}
+    </update>
+
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM employee
+        WHERE emp_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectEmployeeListAfterCursor" resultType="com.fukuryo.kikan.domain.vo.master.EmployeeTableVo">
+        SELECT
+        emp_id as empId, emp_name as empName, gender, age,
+        department, position, phone, email, address, hire_date as hireDate, status
+        FROM employee WHERE 1=1
+        <if test="empId != null and empId != ''">
+            AND emp_id = #{empId}
+        </if>
+        <if test="lastEmpId != null and lastEmpId != ''">
+            AND emp_id &gt; #{lastEmpId}
+        </if>
+        ORDER BY emp_id ASC
+        LIMIT #{pageSize}
+    </select>
+</mapper>
